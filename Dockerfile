@@ -1,18 +1,22 @@
-# Usar una imagen base de Python oficial
+# Usar una imagen base de Python oficial (Slim es Debian)
 FROM python:3.9-slim
 
-# Instalar dependencias del sistema necesarias para Chrome y Selenium
+# 1. Instalar dependencias del sistema básicas
 RUN apt-get update && apt-get install -y \
     wget \
-    gnupg \
-    unzip \
     curl \
-    && rm -rf /var/lib/apt/lists/*
+    unzip \
+    gnupg \
+    --no-install-recommends
 
-# Instalar Google Chrome
-RUN wget -q -O - https://dl-ssl.google.com/linux/linux_signing_key.pub | apt-key add - \
-    && echo "deb http://dl.google.com/linux/chrome/deb/ stable main" >> /etc/apt/sources.list.d/google.list \
-    && apt-get update && apt-get install -y google-chrome-stable
+# 2. Descargar e instalar Google Chrome directamente
+# (Esto evita el error de apt-key porque usamos el instalador oficial .deb)
+RUN wget -q https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb
+RUN apt-get install -y ./google-chrome-stable_current_amd64.deb
+RUN rm google-chrome-stable_current_amd64.deb
+
+# 3. Limpiar archivos temporales para reducir peso
+RUN apt-get clean && rm -rf /var/lib/apt/lists/*
 
 # Configurar directorio de trabajo
 WORKDIR /app
